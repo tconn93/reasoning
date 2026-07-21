@@ -11,6 +11,22 @@ jobs:
     strategy:
       matrix:
         node-version: [18.x, 20.x, 22.x]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: rmtest
+          POSTGRES_PASSWORD: rmtest
+          POSTGRES_DB: rmtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rmtest"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://rmtest:rmtest@localhost:5432/rmtest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,3 +37,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm --prefix web ci
+      - run: npm --prefix web run build

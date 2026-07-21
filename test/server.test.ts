@@ -13,7 +13,7 @@ Market traders hedge derivative positions. Volatility affects market pricing dai
 `;
 
 async function connectedClient() {
-  const store = new MapStore();
+  const store = MapStore.inMemory();
   const server = createServer(store);
   const client = new Client({ name: 'test-client', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -51,6 +51,7 @@ describe('reasoning-maps MCP server (end to end)', () => {
       'get_map',
       'key_concepts',
       'list_maps',
+      'log_prompt',
     ]);
   });
 
