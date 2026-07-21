@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { MapStore } from './store.js';
+import { KNOWLEDGE_MAP, MapStore } from './store.js';
 import { analyzeGraph, findBlindSpots } from './graph/analysis.js';
 import {
   formatBlindSpots,
@@ -416,6 +416,36 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
           existed
             ? `Deleted map "${map_id}".`
             : `Map "${map_id}" did not exist.`,
+        );
+      } catch (error) {
+        return toolError(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'log_prompt',
+    {
+      title: "Log a user prompt into the knowledge graph",
+      description:
+        `Record what the user just asked about into the persistent "${KNOWLEDGE_MAP}" map — a long-term relationship graph of every topic the user brings to the AI, built up across all conversations. ` +
+        'Call this once per substantive user message, passing the user\'s prompt (or a faithful paraphrase of its topic). ' +
+        'Over time this reveals the user\'s recurring themes, how their interests connect, and which of their questions never got developed. ' +
+        `The "${KNOWLEDGE_MAP}" map can be analyzed with all the other tools (find_gaps, diagnose_reasoning, …) and is visualized in the web UI.`,
+      inputSchema: {
+        prompt: z
+          .string()
+          .min(1)
+          .describe("The user's prompt or a faithful topical paraphrase of it."),
+      },
+    },
+    async ({ prompt }) => {
+      try {
+        const stats = store.ingest(KNOWLEDGE_MAP, prompt);
+        const map = store.require(KNOWLEDGE_MAP);
+        return ok(
+          `Logged to "${KNOWLEDGE_MAP}" (${stats.newConcepts} new concepts). ` +
+            `The knowledge graph now holds ${map.graph.order} concepts across ${map.ingestions} prompts.`,
         );
       } catch (error) {
         return toolError(error);
