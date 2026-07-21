@@ -1,0 +1,47 @@
+{
+  "name": "reasoning-maps-mcp",
+  "version": "1.0.0",
+  "description": "MCP server that boosts LLM reasoning with knowledge-graph analysis: topical clusters, structural gaps, blind spots, and discourse diagnostics (InfraNodus-style reasoning maps)",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "reasoning-maps-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "reasoning",
+    "knowledge-graph",
+    "text-network-analysis",
+    "llm"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "graphology": "^0.26.0",
+    "graphology-communities-louvain": "^2.0.2",
+    "graphology-components": "^1.5.4",
+    "graphology-metrics": "^2.4.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
