@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import express, { type Express } from 'express';
+import express, {
+  type Express,
+  type NextFunction,
+  type Request,
+  type Response,
+} from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createServer as createMcpServer } from '../server.js';
 import type { MapStore } from '../store.js';
@@ -94,6 +99,17 @@ export function createWebApp(store: MapStore, port: number): Express {
         );
     });
   }
+
+  // JSON error handler: async route rejections (e.g. storage failures)
+  // land here instead of Express's HTML error page.
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('http: unhandled error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'internal server error',
+      });
+    }
+  });
 
   return app;
 }

@@ -19,9 +19,9 @@ export function createApiRouter(store: MapStore, auth: AuthContext): Router {
 
   router.use('/api', auth.requireAuth);
 
-  router.get('/api/maps', (_req, res) => {
+  router.get('/api/maps', async (_req, res) => {
     res.json(
-      store.list().map((map) => ({
+      (await store.list()).map((map) => ({
         id: map.id,
         concepts: map.graph.order,
         connections: map.graph.size,
@@ -33,8 +33,8 @@ export function createApiRouter(store: MapStore, auth: AuthContext): Router {
     );
   });
 
-  router.get('/api/maps/:id', (req, res) => {
-    const map = store.get(req.params.id);
+  router.get('/api/maps/:id', async (req, res) => {
+    const map = await store.get(req.params.id);
     if (!map) {
       res.status(404).json({ error: `no map named "${req.params.id}"` });
       return;
@@ -104,14 +104,14 @@ export function createApiRouter(store: MapStore, auth: AuthContext): Router {
     });
   });
 
-  router.post('/api/maps/:id/ingest', (req, res) => {
+  router.post('/api/maps/:id/ingest', async (req, res) => {
     const text = (req.body as { text?: unknown })?.text;
     if (typeof text !== 'string' || text.trim().length === 0) {
       res.status(400).json({ error: 'body must be { "text": "…" }' });
       return;
     }
     try {
-      const stats = store.ingest(req.params.id, text);
+      const stats = await store.ingest(req.params.id, text);
       res.json({ ok: true, ...stats });
     } catch (error) {
       res.status(400).json({
@@ -120,8 +120,8 @@ export function createApiRouter(store: MapStore, auth: AuthContext): Router {
     }
   });
 
-  router.delete('/api/maps/:id', (req, res) => {
-    res.json({ deleted: store.delete(req.params.id) });
+  router.delete('/api/maps/:id', async (req, res) => {
+    res.json({ deleted: await store.delete(req.params.id) });
   });
 
   return router;

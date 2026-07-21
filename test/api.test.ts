@@ -9,8 +9,8 @@ let base: string;
 let store: MapStore;
 
 beforeAll(async () => {
-  store = new MapStore(null);
-  store.ingest(
+  store = MapStore.inMemory();
+  await store.ingest(
     'demo',
     'Climate science studies temperature trends. Financial markets trade derivatives. The model connects climate and markets.',
   );
@@ -115,7 +115,7 @@ describe('REST API with auth enabled', () => {
     process.env.GOOGLE_CLIENT_ID = 'test-client';
     process.env.GOOGLE_CLIENT_SECRET = 'test-secret';
     try {
-      const app = createWebApp(new MapStore(null), 0);
+      const app = createWebApp(MapStore.inMemory(), 0);
       const authServer: Server = await new Promise((resolve) => {
         const s = app.listen(0, () => resolve(s));
       });

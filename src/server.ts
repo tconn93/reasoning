@@ -58,8 +58,8 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     async ({ text, map_id }) => {
       try {
         const id = map_id ?? DEFAULT_MAP;
-        const stats = store.ingest(id, text);
-        const analysis = analyzeGraph(store.require(id).graph);
+        const stats = await store.ingest(id, text);
+        const analysis = analyzeGraph((await store.require(id)).graph);
         const header = `Ingested ${stats.sentences} sentence(s): ${stats.newConcepts} new concepts, ${stats.occurrences} concept occurrences.`;
         return ok(formatOverview(id, analysis, header));
       } catch (error) {
@@ -84,8 +84,8 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     async ({ text, map_id }) => {
       try {
         const id = map_id ?? DEFAULT_MAP;
-        const stats = store.ingest(id, text);
-        const analysis = analyzeGraph(store.require(id).graph);
+        const stats = await store.ingest(id, text);
+        const analysis = analyzeGraph((await store.require(id)).graph);
         const header = `Added ${stats.sentences} sentence(s), ${stats.newConcepts} new concept(s).`;
         return ok(formatOverview(id, analysis, header));
       } catch (error) {
@@ -108,7 +108,7 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     async ({ map_id }) => {
       try {
         const id = map_id ?? DEFAULT_MAP;
-        const analysis = analyzeGraph(store.require(id).graph);
+        const analysis = analyzeGraph((await store.require(id)).graph);
         return ok(formatGaps(id, analysis.gaps));
       } catch (error) {
         return toolError(error);
@@ -128,7 +128,7 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     async ({ map_id }) => {
       try {
         const id = map_id ?? DEFAULT_MAP;
-        const map = store.require(id);
+        const map = await store.require(id);
         const analysis = analyzeGraph(map.graph);
         const spots = findBlindSpots(map.graph, analysis);
         return ok(formatBlindSpots(id, spots));
@@ -151,7 +151,7 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     async ({ map_id }) => {
       try {
         const id = map_id ?? DEFAULT_MAP;
-        const map = store.require(id);
+        const map = await store.require(id);
         const analysis = analyzeGraph(map.graph);
         const spots = findBlindSpots(map.graph, analysis);
         return ok(formatResearchQuestions(id, analysis.gaps, spots));
@@ -183,7 +183,7 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     async ({ map_id, limit }) => {
       try {
         const id = map_id ?? DEFAULT_MAP;
-        const analysis = analyzeGraph(store.require(id).graph);
+        const analysis = analyzeGraph((await store.require(id)).graph);
         return ok(formatConcepts(id, analysis, limit ?? 15));
       } catch (error) {
         return toolError(error);
@@ -204,7 +204,7 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     async ({ map_id }) => {
       try {
         const id = map_id ?? DEFAULT_MAP;
-        const analysis = analyzeGraph(store.require(id).graph);
+        const analysis = analyzeGraph((await store.require(id)).graph);
         const top = analysis.clusters[0];
         const lines = [
           `## Reasoning diagnosis: ${id}`,
@@ -241,7 +241,7 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     async ({ map_id, format }) => {
       try {
         const id = map_id ?? DEFAULT_MAP;
-        const map = store.require(id);
+        const map = await store.require(id);
         const analysis = analyzeGraph(map.graph);
         const fmt = format ?? 'summary';
 
@@ -321,8 +321,8 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     },
     async ({ map_a, map_b }) => {
       try {
-        const a = analyzeGraph(store.require(map_a).graph);
-        const b = analyzeGraph(store.require(map_b).graph);
+        const a = analyzeGraph((await store.require(map_a)).graph);
+        const b = analyzeGraph((await store.require(map_b)).graph);
 
         const idsA = new Set(a.concepts.keys());
         const idsB = new Set(b.concepts.keys());
@@ -385,7 +385,7 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     },
     async () => {
       try {
-        const maps = store.list();
+        const maps = await store.list();
         if (maps.length === 0) {
           return ok('No reasoning maps yet. Create one with analyze_text.');
         }
@@ -411,7 +411,7 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     },
     async ({ map_id }) => {
       try {
-        const existed = store.delete(map_id);
+        const existed = await store.delete(map_id);
         return ok(
           existed
             ? `Deleted map "${map_id}".`
@@ -441,8 +441,8 @@ export function createServer(store: MapStore = new MapStore()): McpServer {
     },
     async ({ prompt }) => {
       try {
-        const stats = store.ingest(KNOWLEDGE_MAP, prompt);
-        const map = store.require(KNOWLEDGE_MAP);
+        const stats = await store.ingest(KNOWLEDGE_MAP, prompt);
+        const map = await store.require(KNOWLEDGE_MAP);
         return ok(
           `Logged to "${KNOWLEDGE_MAP}" (${stats.newConcepts} new concepts). ` +
             `The knowledge graph now holds ${map.graph.order} concepts across ${map.ingestions} prompts.`,

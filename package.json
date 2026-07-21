@@ -41,11 +41,13 @@
     "graphology-communities-louvain": "^2.0.2",
     "graphology-components": "^1.5.4",
     "graphology-metrics": "^2.4.0",
+    "pg": "^8.22.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.20.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"
